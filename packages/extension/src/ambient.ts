@@ -27,7 +27,7 @@ import {
 import { defaultTheme, type GaugeInput, renderGauge } from "@pi-context-tree/tui";
 import { type CtxLike, type PiLike, projectName } from "./adapter.ts";
 import { createBorderGaugeFactory, setBorderGauge } from "./border-editor.ts";
-import { getGaugeMode } from "./config.ts";
+import { getBandThresholds, getGaugeMode } from "./config.ts";
 import { rememberCtx } from "./ctx-cache.ts";
 import { deriveState, type SessionState } from "./state.ts";
 
@@ -153,7 +153,7 @@ export function refreshAmbient(pi: PiLike, ctx: CtxLike): void {
 
 	let gaugeText = "ctx —";
 	if (pct !== null) {
-		const b = band(gaugeTokens ?? 0);
+		const b = band(gaugeTokens ?? 0, getBandThresholds());
 		// honest: no fake-precise percent while estimating — band word + est marker
 		// trend/attribution belongs on the gauge surface, which has room for it; the
 		// footer is the compact always-visible reading. Rendering `▲ +24% (bucket)`
@@ -171,7 +171,7 @@ export function refreshAmbient(pi: PiLike, ctx: CtxLike): void {
 	// `bar` pins a widget above the editor, `border` paints the same label and
 	// progress into the input box's bottom border (F5.6). The trend rides with the
 	// gauge either way; the footer above stays compact.
-	const gauge: GaugeInput = { tokens: gaugeTokens, window, estimated, barWidth: 28 };
+	const gauge: GaugeInput = { tokens: gaugeTokens, window, estimated, barWidth: 28, bands: getBandThresholds() };
 	if (getGaugeMode() === "border" && ctx.ui.setEditorComponent) {
 		setBorderGauge(gauge, trend);
 		ctx.ui.setWidget?.("ctree-gauge", undefined);

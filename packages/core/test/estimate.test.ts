@@ -10,6 +10,7 @@ import {
 	estimateEntryTokens,
 	fmtTokens,
 	IMAGE_CHARS,
+	validateBandThresholds,
 } from "../src/estimate.ts";
 import { filler, SessionBuilder } from "../src/testkit.ts";
 import { contextSlice, SessionTree } from "../src/tree.ts";
@@ -117,6 +118,35 @@ describe("band", () => {
 
 	it("returns zeroes rather than Infinity when the window is unknown", () => {
 		expect(bandStartPercents(0)).toEqual({ healthy: 0, filling: 0, red: 0 });
+	});
+
+	it("honours custom thresholds", () => {
+		const custom = { healthy: 1_000, filling: 2_000, red: 3_000 };
+		expect(band(999, custom)).toBe("low");
+		expect(band(1_000, custom)).toBe("healthy");
+		expect(band(2_500, custom)).toBe("filling");
+		expect(band(3_000, custom)).toBe("red");
+		expect(bandStartPercents(10_000, custom)).toEqual({ healthy: 10, filling: 20, red: 30 });
+	});
+
+	it("validateBandThresholds rejects whole objects, not per key", () => {
+		expect(validateBandThresholds({ healthy: 1, filling: 2, red: 3 })).toEqual({ healthy: 1, filling: 2, red: 3 });
+		expect(validateBandThresholds({ healthy: 1, filling: 2 })).toBeUndefined();
+		expect(validateBandThresholds({ healthy: 1, filling: 2, red: 2 })).toBeUndefined();
+		expect(validateBandThresholds({ healthy: 0, filling: 2, red: 3 })).toBeUndefined();
+		expect(validateBandThresholds({ healthy: "1", filling: 2, red: 3 })).toBeUndefined();
+		expect(validateBandThresholds(null)).toBeUndefined();
+		expect(validateBandThresholds([1, 2, 3])).toBeUndefined();
+		expect(validateBandThresholds({ healthy: Number.NaN, filling: 2, red: 3 })).toBeUndefined();
+		expect(validateBandThresholds({ healthy: 1, filling: Number.POSITIVE_INFINITY, red: 3 })).toBeUndefined();
+		expect(validateBandThresholds({ healthy: -1, filling: 2, red: 3 })).toBeUndefined();
+		expect(validateBandThresholds(undefined)).toBeUndefined();
+		// extra keys are ignored — only the three thresholds come back
+		expect(validateBandThresholds({ healthy: 1, filling: 2, red: 3, other: 9 })).toEqual({
+			healthy: 1,
+			filling: 2,
+			red: 3,
+		});
 	});
 });
 

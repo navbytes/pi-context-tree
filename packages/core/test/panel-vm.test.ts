@@ -59,6 +59,16 @@ describe("PanelVm header", () => {
 		expect(h.tokens).toBe(42_000);
 		expect(h.estimated).toBe(false);
 	});
+
+	it("bands the header with custom thresholds when bands are supplied", () => {
+		const { vm: p } = vm({ usageTokens: 42_000, bands: { healthy: 10_000, filling: 20_000, red: 30_000 } });
+		expect(p.header().band).toBe("red"); // 42k is filling under defaults, red under custom bands
+	});
+
+	it("bands the header with the defaults when bands are omitted", () => {
+		const { vm: p } = vm({ usageTokens: 42_000 });
+		expect(p.header().band).toBe("filling");
+	});
 });
 
 describe("PanelVm tree view", () => {

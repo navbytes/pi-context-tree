@@ -43,7 +43,7 @@ export function borderGaugeLine(
 	prefix = "",
 ): string {
 	const pct = input.tokens !== null && input.window && input.window > 0 ? (input.tokens / input.window) * 100 : null;
-	const b: Band = band(input.tokens ?? 0);
+	const b: Band = band(input.tokens ?? 0, input.bands);
 	const runway = width - visibleWidth(prefix);
 	if (runway <= 0) return theme.band[b](prefix);
 
