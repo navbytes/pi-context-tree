@@ -4,7 +4,14 @@
  * `tokens === null` renders the post-compaction "estimating" state.
  */
 
-import { type Band, band, bandStartPercents, compactionImminent, fmtTokens } from "@pi-context-tree/core";
+import {
+	type Band,
+	type BandThresholds,
+	band,
+	bandStartPercents,
+	compactionImminent,
+	fmtTokens,
+} from "@pi-context-tree/core";
 import type { CtreeTheme } from "./theme.ts";
 
 export interface GaugeInput {
@@ -12,6 +19,7 @@ export interface GaugeInput {
 	window?: number;
 	estimated?: boolean;
 	barWidth?: number;
+	bands?: BandThresholds;
 }
 
 /**
@@ -26,7 +34,7 @@ export function gaugeLabel(input: GaugeInput, theme: CtreeTheme): string {
 	if (!input.window || input.window <= 0) {
 		return `~${fmtTokens(input.tokens)} est · ${theme.dim("window unknown")}`;
 	}
-	const b: Band = band(input.tokens);
+	const b: Band = band(input.tokens, input.bands);
 	const pct = (input.tokens / input.window) * 100;
 	// Honest estimate: while estimating (chars/4, pre-first-turn), show the band word
 	// + a coarse ~Nk est — never a fake-precise percent. Exact % only on pi's real count.
@@ -46,10 +54,12 @@ export function renderGauge(input: GaugeInput, theme: CtreeTheme): string {
 		return `${theme.dim("CONTEXT")} ${theme.dim("░".repeat(barWidth))} ${label}`;
 	}
 	const pct = (input.tokens / input.window) * 100;
-	const b: Band = band(input.tokens);
+	const b: Band = band(input.tokens, input.bands);
 	const fill = Math.max(0, Math.min(barWidth, Math.round((pct / 100) * barWidth)));
 	const ticks = new Set(
-		Object.values(bandStartPercents(input.window)).map((p) => Math.min(barWidth - 1, Math.round((p / 100) * barWidth))),
+		Object.values(bandStartPercents(input.window, input.bands)).map((p) =>
+			Math.min(barWidth - 1, Math.round((p / 100) * barWidth)),
+		),
 	);
 	let bar = "";
 	for (let i = 0; i < barWidth; i++) {

@@ -84,7 +84,7 @@ export class ContextPanel {
 			` ${t.brand("pi-context-tree")} ${t.dim(`· ${h.view}`)}  ${h.project}${t.dim(session)} ${t.presentation.active(`⎇ ${h.branchName}`)}${h.model ? t.dim(` · ${h.model}`) : ""}${ro}`,
 		);
 		lines.push(
-			` ${renderGauge({ tokens: h.tokens, window: h.window, estimated: h.estimated, barWidth: Math.min(30, Math.max(10, width - 50)) }, t)}`,
+			` ${renderGauge({ tokens: h.tokens, window: h.window, estimated: h.estimated, barWidth: Math.min(30, Math.max(10, width - 50)), bands: this.opts.input.bands }, t)}`,
 		);
 		lines.push(t.dim("─".repeat(Math.max(0, width))));
 		// slot always present — a conditional line here shifts the overlay by a row

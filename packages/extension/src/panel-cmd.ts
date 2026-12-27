@@ -21,6 +21,7 @@ import {
 import { ContextPanel } from "@pi-context-tree/tui";
 import { type CmdCtxLike, type CtxLike, type Deps, entriesOf, leafIdOf, type PiLike, projectName } from "./adapter.ts";
 import { branchHandler } from "./branch.ts";
+import { getBandThresholds } from "./config.ts";
 
 export interface PanelOpenOptions {
 	initialView?: PanelView;
@@ -45,6 +46,7 @@ export function buildPanelInput(pi: PiLike, ctx: CtxLike, opts: PanelOpenOptions
 		dryRun: opts.dryRun,
 		initialView: opts.initialView,
 		premark: opts.premark,
+		bands: getBandThresholds(),
 	};
 }
 

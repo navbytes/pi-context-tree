@@ -28,6 +28,12 @@ describe("borderGaugeLine", () => {
 		expect(line).not.toMatch(/\d\.\d%/); // no fake-precise percent
 	});
 
+	it("uses custom bands for the label", () => {
+		const bands = { healthy: 10_000, filling: 20_000, red: 30_000 };
+		const line = STRIP(borderGaugeLine({ tokens: 25_000, window: 200_000, estimated: false, bands }, T, "", W));
+		expect(line).toContain("12.5% filling"); // 25k is filling under custom bands, healthy under defaults
+	});
+
 	it("carries the trend and its attribution", () => {
 		const line = STRIP(borderGaugeLine(real, T, " ▲ +24% (chrome.snapshot)", W));
 		expect(line).toContain("▲ +24%");

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -20,6 +20,16 @@ describe("refreshAmbient", () => {
 		resetAmbient(); // clear the trend baseline between tests
 		rmSync(cfg, { force: true });
 		setConfigPath(cfg); // absent file → the default "bar" mode
+	});
+
+	it("uses configured bands for the footer band", () => {
+		const w = makeFake();
+		w.session.user("hi");
+		w.ctx.getContextUsage = () => ({ tokens: 30_000, contextWindow: 200_000, percent: 15 });
+		writeFileSync(cfg, JSON.stringify({ bands: { healthy: 10_000, filling: 20_000, red: 25_000 } }));
+		setConfigPath(cfg);
+		refreshAmbient(w.pi, w.ctx);
+		expect(w.ui.statuses.get("ctree")).toBe("⎇ trunk · ctx 15.0% red"); // 30k is red under custom bands, healthy under defaults
 	});
 
 	it("shows branch and banded percentage from pi usage", () => {

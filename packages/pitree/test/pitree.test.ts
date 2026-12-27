@@ -7,7 +7,7 @@ import { scanForest } from "@pi-context-tree/core";
 import { SessionBuilder } from "@pi-context-tree/core/testkit";
 import { describe, expect, it } from "vitest";
 import { forestToLines } from "../src/print.ts";
-import { loadPanelInputFromFile } from "../src/ui.ts";
+import { loadPanelInputFromFile, readBandThresholds } from "../src/ui.ts";
 
 function makeForestDir(): { root: string; files: string[] } {
 	const root = mkdtempSync(join(tmpdir(), "pitree-"));
@@ -84,6 +84,24 @@ describe("read-only guarantees", () => {
 		expect(input.readOnly).toBe(true);
 		expect(input.entries.length).toBeGreaterThan(0);
 		expect(input.project).toBe("tabwrangler");
+	});
+});
+
+describe("readBandThresholds", () => {
+	const dir = mkdtempSync(join(tmpdir(), "pitree-bands-"));
+	const cfg = join(dir, "pi-context-tree.json");
+
+	it("returns valid custom bands", () => {
+		writeFileSync(cfg, JSON.stringify({ bands: { healthy: 1_000, filling: 2_000, red: 3_000 } }));
+		expect(readBandThresholds(cfg)).toEqual({ healthy: 1_000, filling: 2_000, red: 3_000 });
+	});
+
+	it("falls back to defaults when the config is missing or invalid", () => {
+		expect(readBandThresholds(join(dir, "absent.json"))).toEqual({ healthy: 8_000, filling: 32_000, red: 64_000 });
+		writeFileSync(cfg, JSON.stringify({ bands: { healthy: 3, filling: 2, red: 1 } }));
+		expect(readBandThresholds(cfg)).toEqual({ healthy: 8_000, filling: 32_000, red: 64_000 });
+		writeFileSync(cfg, "{ not json");
+		expect(readBandThresholds(cfg)).toEqual({ healthy: 8_000, filling: 32_000, red: 64_000 });
 	});
 });
 

@@ -4,17 +4,37 @@
  * every mutating action is denied. Mutation outside pi is out of scope (v2).
  */
 
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { matchesKey, ProcessTerminal, TuiMainScreen, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
+	BAND_TOKENS,
+	type BandThresholds,
 	type Forest,
 	fmtTokens,
 	type PanelInput,
 	parseSessionFile,
 	type SessionSummary,
 	scanForest,
+	validateBandThresholds,
 } from "@pi-context-tree/core";
 import { ContextPanel, defaultTheme } from "@pi-context-tree/tui";
 import chalk from "chalk";
+
+/** Same `bands` rule as the extension config: invalid/missing → defaults. */
+export function readBandThresholds(
+	configPath = join(homedir(), ".pi", "agent", "pi-context-tree.json"),
+): BandThresholds {
+	try {
+		const parsed = JSON.parse(readFileSync(configPath, "utf8")) as {
+			bands?: unknown;
+		};
+		return validateBandThresholds(parsed?.bands) ?? BAND_TOKENS;
+	} catch {
+		return BAND_TOKENS;
+	}
+}
 
 export async function loadPanelInputFromFile(path: string): Promise<PanelInput> {
 	const parsed = await parseSessionFile(path);
@@ -23,6 +43,7 @@ export async function loadPanelInputFromFile(path: string): Promise<PanelInput> 
 		entries: parsed.entries,
 		project: cwd.split("/").pop() ?? cwd,
 		readOnly: true,
+		bands: readBandThresholds(),
 	};
 }
 

@@ -23,4 +23,10 @@ describe("renderGauge", () => {
 		expect(line).toContain("50k / 200k");
 		expect(line).toContain("25.0%");
 	});
+
+	it("uses custom bands for the label and ticks", () => {
+		const bands = { healthy: 10_000, filling: 20_000, red: 30_000 };
+		const line = strip(renderGauge({ tokens: 25_000, window: 200_000, estimated: false, bands }, defaultTheme));
+		expect(line).toContain("filling"); // 25k is filling under custom bands, healthy under defaults
+	});
 });

@@ -17,7 +17,7 @@ import {
 	planRemoveTurns,
 } from "../crop.ts";
 import { decisionsOnPath, extractForks, type ForkInfo, type ForkPresentation, nearestOpenFork } from "../ctree.ts";
-import { type Band, band, contextTokens, estimateEntryTokens, fmtTokens } from "../estimate.ts";
+import { type Band, type BandThresholds, band, contextTokens, estimateEntryTokens, fmtTokens } from "../estimate.ts";
 import { serializeEntry, textOfContent } from "../serialize.ts";
 import { contextSlice, SessionTree } from "../tree.ts";
 import type { CtreeCropData, CtreeDecisionDetails, SessionEntry, UserContent } from "../types.ts";
@@ -50,6 +50,7 @@ export interface PanelInput {
 	dryRun?: boolean;
 	initialView?: PanelView;
 	premark?: string[];
+	bands?: BandThresholds;
 }
 
 export type PanelAction =
@@ -170,7 +171,7 @@ export class PanelVm {
 			tokens,
 			window,
 			pct,
-			band: band(tokens),
+			band: band(tokens, this.input.bands),
 			estimated,
 			readOnly: this.input.readOnly ?? false,
 		};
