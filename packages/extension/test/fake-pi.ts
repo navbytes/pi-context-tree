@@ -170,7 +170,7 @@ export function makeFake(): FakeWorld {
 			);
 		},
 		registerShortcut: (keyId, opts) => shortcuts.set(keyId, (ctx) => opts.handler(ctx as never)),
-		on: () => {},
+		on: () => () => {},
 		sendMessage: (m) =>
 			session.append({
 				type: "custom_message",

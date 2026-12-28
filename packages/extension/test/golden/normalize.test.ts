@@ -181,4 +181,45 @@ describe("normalizeSession", () => {
 		expect(out.endsWith("\n")).toBe(true);
 		expect(out.split("\n").filter((l) => l === "").length).toBe(1);
 	});
+
+	it("normalizes durationMs and pi-coding-agent install paths deterministically", () => {
+		const input = [
+			HEADER,
+			line({
+				type: "message",
+				id: "aaaa0001",
+				parentId: null,
+				timestamp: "2026-12-28T00:00:00.000Z",
+				message: {
+					role: "system",
+					content: "",
+					sections: {
+						docs: "- Main documentation: /usr/local/lib/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /home/runner/work/repo/node_modules/@earendil-works/pi-coding-agent/docs",
+					},
+					timestamp: 1781264594000,
+				},
+			}),
+			line({
+				type: "message",
+				id: "aaaa0002",
+				parentId: "aaaa0001",
+				timestamp: "2026-12-28T00:00:01.000Z",
+				message: {
+					role: "assistant",
+					content: [{ type: "text", text: "ok" }],
+					durationMs: 42,
+					timestamp: 1781264595000,
+				},
+			}),
+		].join("\n");
+		const once = normalizeSession(input);
+		const out = parse(once);
+		const sys = out[1] as { message: { sections: { docs: string } } };
+		expect(sys.message.sections.docs).toBe(
+			"- Main documentation: <pi-pkg>/README.md\n- Additional docs: <pi-pkg>/docs",
+		);
+		const asst = out[2] as { message: { durationMs: number } };
+		expect(asst.message.durationMs).toBe(0);
+		expect(normalizeSession(once)).toBe(once);
+	});
 });
