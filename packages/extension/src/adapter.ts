@@ -1,7 +1,7 @@
 /**
  * Structural slice of pi's extension API — the ONLY pi-coupled surface
  * (TRD §1: session-adapter). Commands code against these types; tests provide
- * fakes; src/index.ts binds the real ExtensionAPI (verified 0.84.3).
+ * fakes; src/index.ts binds the real ExtensionAPI (verified 1.12.0).
  *
  * The slice is derived from pi's own exported types with Pick<>, so it can't
  * silently drift from the real API: if pi renames or reshapes a member we use,

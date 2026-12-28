@@ -8,7 +8,8 @@
 
 const ISO_TS = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g;
 const ISO_DATE = /\b\d{4}-\d{2}-\d{2}\b/g;
-const NUMERIC_TIME_KEYS = new Set(["timestamp", "createdAt", "created"]);
+const PI_PKG_PATH = /(?:[A-Za-z]:)?[\\/][^\s\n"'`]*[\\/]@earendil-works[\\/]pi-coding-agent\b/g;
+const NUMERIC_TIME_KEYS = new Set(["timestamp", "createdAt", "created", "durationMs"]);
 
 export interface NormalizeOptions {
 	/** Defaults to the session header's cwd. Both /var and /private/var forms are replaced. */
@@ -46,6 +47,7 @@ export function normalizeSession(jsonl: string, opts: NormalizeOptions = {}): st
 		for (const [from, to] of idMap) {
 			if (out.includes(from)) out = out.replace(new RegExp(`\\b${from}\\b`, "g"), to);
 		}
+		out = out.replace(PI_PKG_PATH, "<pi-pkg>");
 		out = out.replace(ISO_TS, "<ts>");
 		out = out.replace(ISO_DATE, "<date>");
 		return out;

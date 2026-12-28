@@ -4,7 +4,7 @@
  * every mutating action is denied. Mutation outside pi is out of scope (v2).
  */
 
-import { matchesKey, ProcessTerminal, TUI, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { matchesKey, ProcessTerminal, TuiMainScreen, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
 	type Forest,
 	fmtTokens,
@@ -57,6 +57,8 @@ class SessionPicker {
 		private readonly onQuit: () => void,
 	) {}
 
+	invalidate(): void {}
+
 	handleInput(data: string): void {
 		if (matchesKey(data, "down") || data === "j") this.sel = Math.min(this.items.length - 1, this.sel + 1);
 		else if (matchesKey(data, "up") || data === "k") this.sel = Math.max(0, this.sel - 1);
@@ -84,7 +86,7 @@ export async function runUi(root: string): Promise<void> {
 	const forest = await scanForest(root);
 	const items = pickerItems(forest);
 
-	const tui = new TUI(new ProcessTerminal());
+	const tui = new TuiMainScreen(new ProcessTerminal());
 	let current: { dispose?: () => void } | null = null;
 
 	const showPicker = (): void => {

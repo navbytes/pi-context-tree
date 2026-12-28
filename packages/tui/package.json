@@ -26,7 +26,7 @@
 		"@earendil-works/pi-tui": "*"
 	},
 	"devDependencies": {
-		"@earendil-works/pi-tui": "0.79.1",
+		"@earendil-works/pi-tui": "1.12.0",
 		"@xterm/headless": "^6.0.0"
 	},
 	"engines": {

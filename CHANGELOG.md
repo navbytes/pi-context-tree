@@ -6,7 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+- Resolved all 15 npm audit vulnerabilities (3 critical, 5 high, 6 moderate, 1 low) across direct and transitive dependencies:
+  - Upgraded `@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`, and `@earendil-works/pi-tui` to `1.12.0`, resolving advisories in `cross-spawn` (Windows command/argument injection), `undici` (TLS validation bypass, cache poisoning, DoS), `brace-expansion` (ReDoS/stack exhaustion), `ws` (DoS), `zod` (memory exhaustion), `minimatch` (DoS), `semver` (ReDoS), `protobufjs` (unbounded recursion), and `fast-xml-parser` / `@aws-sdk/xml-builder` (ReDoS).
+  - Upgraded `vitest` to `^4.1.12` (updating `@vitest/mocker`, `vite` to `8.4.6`, and `source-map-js` to `1.3.0`), resolving advisories in `vite` (dev server RCE, `launch-editor` command execution, `server.fs.allow` bypass), `vitest` / `@vitest/mocker` (path traversal / code injection), and `source-map-js` (CVE-2026-93749 DoS).
+
+### Changed
+- Re-pinned pi compatibility from `0.79.1`/`0.84.3` to `1.12.0`: migrated standalone `pitree ui` and TUI test harness from `TUI` to `TuiMainScreen`, updated `VirtualTerminal` (`setProgramStatus`) and `fake-pi` (`on()` unsubscribe return), and normalized `pi` `1.x` `durationMs` and package-path references in golden snapshots.
 
 ## [0.3.1] — 2026-08-27
 

@@ -4,7 +4,7 @@
  * the published package), with the Terminal type imported from the package.
  */
 
-import type { Terminal } from "@earendil-works/pi-tui";
+import type { ProgramStatus, Terminal } from "@earendil-works/pi-tui";
 import type { Terminal as XtermTerminalType } from "@xterm/headless";
 import xterm from "@xterm/headless";
 
@@ -88,6 +88,8 @@ export class VirtualTerminal implements Terminal {
 	}
 
 	setProgress(_active: boolean): void {}
+
+	setProgramStatus(_status: ProgramStatus): void {}
 
 	sendInput(data: string): void {
 		this.inputHandler?.(data);
