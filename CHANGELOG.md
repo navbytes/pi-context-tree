@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.4.0] — 2026-12-29
+
 ### Added
 - **Configurable band thresholds (`bands`) in `~/.pi/agent/pi-context-tree.json`.** Users can override the default LOCA-bench thresholds (`healthy: 8000`, `filling: 32000`, `red: 64000`) by setting `"bands": { "healthy": ..., "filling": ..., "red": ... }`. Validation rejects the whole object unless all three keys are finite numbers > 0 and strictly ascending (`healthy < filling < red`), falling back to defaults otherwise. Thresholds are threaded through the ambient footer, red-band nudge, bar/border gauges, context panel header, and `pitree`'s `PanelInput`. `@pi-context-tree/core` exports `BandThresholds` and `validateBandThresholds()`, and `band()` / `bandStartPercents()` accept optional thresholds.
 
@@ -165,7 +169,9 @@ First public release — a git-style branch/merge/crop workflow plus a full-scre
 - **CI** — lint/types/unit per push, integration against the pinned pi (keyless), and a non-blocking `pi@latest` drift lane.
 - **Release** — pushing a `vX.Y.Z` tag runs the gate and cuts a GitHub Release from this changelog.
 
-[Unreleased]: https://github.com/navbytes/pi-context-tree/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/navbytes/pi-context-tree/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/navbytes/pi-context-tree/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/navbytes/pi-context-tree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/navbytes/pi-context-tree/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/navbytes/pi-context-tree/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/navbytes/pi-context-tree/compare/v0.1.0...v0.1.1
