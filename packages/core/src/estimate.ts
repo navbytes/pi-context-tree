@@ -179,23 +179,47 @@ export function contextTokens(tree: SessionTree, leafId: string): number {
 
 export type Band = "low" | "healthy" | "filling" | "red";
 
-/** Absolute context tokens at which each band begins (LOCA-bench 2026). */
-export const BAND_TOKENS = { healthy: 8_000, filling: 32_000, red: 64_000 } as const;
+export interface BandThresholds {
+	readonly healthy: number;
+	readonly filling: number;
+	readonly red: number;
+}
 
-/** Ascending severity. */
-const BAND_STEPS = [
-	{ band: "healthy", tokens: BAND_TOKENS.healthy },
-	{ band: "filling", tokens: BAND_TOKENS.filling },
-	{ band: "red", tokens: BAND_TOKENS.red },
-] as const;
+/** Absolute context tokens at which each band begins (LOCA-bench 2026). */
+export const BAND_TOKENS: BandThresholds = Object.freeze({ healthy: 8_000, filling: 32_000, red: 64_000 });
+
+/**
+ * Validate a raw `bands` config value. Returns the thresholds only when all
+ * three keys are finite numbers > 0 and strictly ascending; any other shape
+ * rejects the whole object (callers fall back to BAND_TOKENS).
+ */
+export function validateBandThresholds(value: unknown): BandThresholds | undefined {
+	if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+	const { healthy, filling, red } = value as Record<string, unknown>;
+	if (
+		typeof healthy !== "number" ||
+		typeof filling !== "number" ||
+		typeof red !== "number" ||
+		!Number.isFinite(healthy) ||
+		!Number.isFinite(filling) ||
+		!Number.isFinite(red) ||
+		healthy <= 0 ||
+		filling <= 0 ||
+		red <= 0 ||
+		healthy >= filling ||
+		filling >= red
+	) {
+		return undefined;
+	}
+	return Object.freeze({ healthy, filling, red });
+}
 
 /** Context-quality band for an absolute token count. */
-export function band(tokens: number): Band {
-	let out: Band = "low";
-	for (const step of BAND_STEPS) {
-		if (tokens >= step.tokens) out = step.band;
-	}
-	return out;
+export function band(tokens: number, thresholds: BandThresholds = BAND_TOKENS): Band {
+	if (tokens >= thresholds.red) return "red";
+	if (tokens >= thresholds.filling) return "filling";
+	if (tokens >= thresholds.healthy) return "healthy";
+	return "low";
 }
 
 /**
@@ -204,10 +228,16 @@ export function band(tokens: number): Band {
  * (8k < 32k < 64k); entries past the end of the window exceed 100 and the caller
  * clamps them to the bar.
  */
-export function bandStartPercents(window: number): Record<"healthy" | "filling" | "red", number> {
-	const out = {} as Record<"healthy" | "filling" | "red", number>;
-	for (const step of BAND_STEPS) out[step.band] = window > 0 ? (step.tokens / window) * 100 : 0;
-	return out;
+export function bandStartPercents(
+	window: number,
+	thresholds: BandThresholds = BAND_TOKENS,
+): Record<"healthy" | "filling" | "red", number> {
+	if (window <= 0) return { healthy: 0, filling: 0, red: 0 };
+	return {
+		healthy: (thresholds.healthy / window) * 100,
+		filling: (thresholds.filling / window) * 100,
+		red: (thresholds.red / window) * 100,
+	};
 }
 
 /**

@@ -1,9 +1,22 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { openPanel, registerPanel } from "../src/panel-cmd.ts";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { setConfigPath } from "../src/config.ts";
+import { buildPanelInput, openPanel, registerPanel } from "../src/panel-cmd.ts";
 import { makeFake } from "./fake-pi.ts";
+
+// Keep tests isolated from the developer's real ~/.pi/agent/pi-context-tree.json
+const cfgDir = mkdtempSync(join(tmpdir(), "ctree-panel-cfg-"));
+const cfg = join(cfgDir, "pi-context-tree.json");
+beforeEach(() => {
+	rmSync(cfg, { force: true });
+	setConfigPath(cfg);
+});
+afterAll(() => {
+	setConfigPath(undefined);
+	rmSync(cfgDir, { recursive: true, force: true });
+});
 
 interface CapturedMount {
 	options?: { overlay?: boolean; overlayOptions?: { width?: string; maxHeight?: string } };
@@ -266,5 +279,15 @@ describe("review fixes", () => {
 		await w.commands.get("decisions")?.(`stray-token --export ${out}`, w.ctx);
 
 		expect(readFileSync(out, "utf8")).toContain("## Decision: feat-x");
+	});
+
+	it("buildPanelInput threads configured band thresholds into PanelInput", () => {
+		const w = makeFake();
+		w.session.user("hi");
+		expect(buildPanelInput(w.pi, w.ctx).bands).toEqual({ healthy: 8_000, filling: 32_000, red: 64_000 });
+
+		writeFileSync(cfg, JSON.stringify({ bands: { healthy: 5_000, filling: 15_000, red: 30_000 } }));
+		setConfigPath(cfg);
+		expect(buildPanelInput(w.pi, w.ctx).bands).toEqual({ healthy: 5_000, filling: 15_000, red: 30_000 });
 	});
 });

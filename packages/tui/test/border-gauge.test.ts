@@ -28,6 +28,36 @@ describe("borderGaugeLine", () => {
 		expect(line).not.toMatch(/\d\.\d%/); // no fake-precise percent
 	});
 
+	it("uses custom bands for both the label and border color", () => {
+		const bands = { healthy: 10_000, filling: 20_000, red: 30_000 };
+		const called: string[] = [];
+		const spyTheme = {
+			...T,
+			band: {
+				low: (s: string) => {
+					called.push("low");
+					return s;
+				},
+				healthy: (s: string) => {
+					called.push("healthy");
+					return s;
+				},
+				filling: (s: string) => {
+					called.push("filling");
+					return s;
+				},
+				red: (s: string) => {
+					called.push("red");
+					return s;
+				},
+			},
+		};
+		const line = STRIP(borderGaugeLine({ tokens: 25_000, window: 200_000, estimated: false, bands }, spyTheme, "", W));
+		expect(line).toContain("12.5% filling"); // 25k is filling under custom bands, healthy under defaults
+		expect(called.length).toBeGreaterThan(0);
+		expect(new Set(called)).toEqual(new Set(["filling"]));
+	});
+
 	it("carries the trend and its attribution", () => {
 		const line = STRIP(borderGaugeLine(real, T, " ▲ +24% (chrome.snapshot)", W));
 		expect(line).toContain("▲ +24%");

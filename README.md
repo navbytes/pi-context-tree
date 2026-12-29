@@ -199,6 +199,26 @@ It reverts the last *active* mutation (the most recent still on your path) — r
 
 The full-screen context panel (an overlay over pi). `/decisions` opens it straight on the decisions view (and prints a text listing where no TUI is available, e.g. RPC mode); **`/decisions --export [path]`** writes every trunk record to portable markdown (default `ctree-decisions.md`) to paste into a PR / ADR / Slack. The panel stays up across actions: pick a mutation (jump/branch/merge/crop-apply), it executes in command context after re-validating the session, and the panel reopens with fresh state until you close it. `Ctrl+Q` opens read-only when pi gives shortcuts no command context (detected at open; the panel says so on any attempted action) — use `/panel` for mutations.
 
+## Configuration
+
+User configuration lives in `~/.pi/agent/pi-context-tree.json` — a plain JSON file, separate from pi's own `settings.json`. It is optional: every key has a default, and a missing or malformed file simply falls back to those defaults (no error is shown). The file is created only when you run `/gauge bar|border`; `bands` is edited by hand — there is no command for it.
+
+```json
+{
+	"gauge": "bar",
+	"bands": { "healthy": 8000, "filling": 32000, "red": 64000 }
+}
+```
+
+| Key | Values | Default | Effect |
+|---|---|---|---|
+| `gauge` | `"bar"` \| `"border"` | `"bar"` | Where the context-health gauge lives: a widget pinned above the prompt, or painted into the input box's bottom border. `/gauge` shows the current mode and writes the file (preserving any other keys in it). Any other value → `"bar"`. |
+| `bands.healthy` | finite number > 0 | `8000` | Absolute token count at which the `healthy` band begins. |
+| `bands.filling` | finite number > 0 | `32000` | Absolute token count at which the `filling` band begins. |
+| `bands.red` | finite number > 0 | `64000` | Absolute token count at which the `red` band begins. |
+
+`bands` overrides the band thresholds used across pi's gauge surfaces — the ambient footer, the red-band nudge, the bar/border gauge, and the context panel header — so they never disagree (it is also wired into standalone `pitree`'s `PanelInput` / `PanelVm.header()`, though `pitree ui` omits the band label while the model window is unknown). The defaults (8k/32k/64k) are the LOCA-bench 2026 quality breakpoints, measured in absolute tokens rather than as a share of the window; override them if your models degrade at different sizes. All three keys are required, must be finite numbers > 0, and must be strictly ascending (`healthy < filling < red`). If any of them is missing or invalid — or `bands` is not an object at all — the whole object is ignored and the defaults apply; there is no per-key fallback. Config is read once and cached per session, so restart pi (or reload the extension) after editing the file by hand.
+
 ## The context panel
 
 A full-screen overlay with five keyboard-driven views — **tree** (every entry with its token cost and branch status), **consumers** (what's eating the window), **decisions** (◆ records as cards), **crop**, and **inspect**. You act from where you see the problem: `b` branch, `m` merge, `c` crop, `⏎` jump/fold. The screenshot above is the tree view.
