@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scanForest } from "@pi-context-tree/core";
 import { SessionBuilder } from "@pi-context-tree/core/testkit";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { forestToLines } from "../src/print.ts";
 import { loadPanelInputFromFile, readBandThresholds } from "../src/ui.ts";
 
@@ -59,6 +59,7 @@ describe("forestToLines", () => {
 describe("read-only guarantees", () => {
 	it("scanning and loading never write — mtimes and sizes unchanged (M8 zero-write)", async () => {
 		const { root, files } = makeForestDir();
+		const absentCfg = join(root, "absent-config.json");
 		const before = files.map((f) => {
 			const s = statSync(f);
 			return { f, mtime: s.mtimeMs, size: s.size };
@@ -66,7 +67,7 @@ describe("read-only guarantees", () => {
 
 		const forest = await scanForest(root);
 		forestToLines(forest, { danglingOnly: false });
-		for (const f of files) await loadPanelInputFromFile(f);
+		for (const f of files) await loadPanelInputFromFile(f, absentCfg);
 
 		for (const b of before) {
 			const s = await stat(b.f);
@@ -79,21 +80,26 @@ describe("read-only guarantees", () => {
 	});
 
 	it("loadPanelInputFromFile marks the panel read-only", async () => {
-		const { files } = makeForestDir();
-		const input = await loadPanelInputFromFile(files[0]!);
+		const { root, files } = makeForestDir();
+		const input = await loadPanelInputFromFile(files[0]!, join(root, "absent-config.json"));
 		expect(input.readOnly).toBe(true);
 		expect(input.entries.length).toBeGreaterThan(0);
 		expect(input.project).toBe("tabwrangler");
+		expect(input.bands).toEqual({ healthy: 8_000, filling: 32_000, red: 64_000 });
 	});
 });
 
 describe("readBandThresholds", () => {
 	const dir = mkdtempSync(join(tmpdir(), "pitree-bands-"));
 	const cfg = join(dir, "pi-context-tree.json");
+	afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-	it("returns valid custom bands", () => {
+	it("returns valid custom bands and threads them through loadPanelInputFromFile", async () => {
 		writeFileSync(cfg, JSON.stringify({ bands: { healthy: 1_000, filling: 2_000, red: 3_000 } }));
 		expect(readBandThresholds(cfg)).toEqual({ healthy: 1_000, filling: 2_000, red: 3_000 });
+		const { files } = makeForestDir();
+		const input = await loadPanelInputFromFile(files[0]!, cfg);
+		expect(input.bands).toEqual({ healthy: 1_000, filling: 2_000, red: 3_000 });
 	});
 
 	it("falls back to defaults when the config is missing or invalid", () => {

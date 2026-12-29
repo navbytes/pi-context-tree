@@ -22,7 +22,7 @@ describe("refreshAmbient", () => {
 		setConfigPath(cfg); // absent file → the default "bar" mode
 	});
 
-	it("uses configured bands for the footer band", () => {
+	it("uses configured bands for the footer, pinned gauge bar, and red-band nudge", () => {
 		const w = makeFake();
 		w.session.user("hi");
 		w.ctx.getContextUsage = () => ({ tokens: 30_000, contextWindow: 200_000, percent: 15 });
@@ -30,6 +30,8 @@ describe("refreshAmbient", () => {
 		setConfigPath(cfg);
 		refreshAmbient(w.pi, w.ctx);
 		expect(w.ui.statuses.get("ctree")).toBe("⎇ trunk · ctx 15.0% red"); // 30k is red under custom bands, healthy under defaults
+		expect(STRIP(w.ui.widgets.get("ctree-gauge")?.lines?.[0] ?? "")).toContain("15.0% red");
+		expect(w.ui.notifications.some((n) => n.msg.includes("red band"))).toBe(true);
 	});
 
 	it("shows branch and banded percentage from pi usage", () => {

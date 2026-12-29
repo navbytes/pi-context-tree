@@ -46,28 +46,23 @@ function read(path: string): GaugeMode {
 	}
 }
 
+function readBands(path: string): BandThresholds {
+	try {
+		const parsed = JSON.parse(readFileSync(path, "utf8")) as { bands?: unknown };
+		return validateBandThresholds(parsed?.bands) ?? BAND_TOKENS;
+	} catch {
+		return BAND_TOKENS;
+	}
+}
+
 /**
  * Validated band thresholds from the config's `bands` key. All three keys
  * must be finite numbers > 0 and strictly ascending; any invalid/missing/
  * malformed value rejects the whole object and falls back to BAND_TOKENS.
  */
 export function getBandThresholds(path?: string): BandThresholds {
-	if (path !== undefined) {
-		try {
-			const parsed = JSON.parse(readFileSync(path, "utf8")) as { bands?: unknown };
-			return validateBandThresholds(parsed?.bands) ?? BAND_TOKENS;
-		} catch {
-			return BAND_TOKENS;
-		}
-	}
-	if (cachedBands === undefined) {
-		try {
-			const parsed = JSON.parse(readFileSync(resolvePath(), "utf8")) as { bands?: unknown };
-			cachedBands = validateBandThresholds(parsed?.bands) ?? BAND_TOKENS;
-		} catch {
-			cachedBands = BAND_TOKENS;
-		}
-	}
+	if (path !== undefined) return readBands(path); // explicit path bypasses the cache
+	if (cachedBands === undefined) cachedBands = readBands(resolvePath());
 	return cachedBands;
 }
 

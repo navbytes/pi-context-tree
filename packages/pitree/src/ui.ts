@@ -36,14 +36,14 @@ export function readBandThresholds(
 	}
 }
 
-export async function loadPanelInputFromFile(path: string): Promise<PanelInput> {
+export async function loadPanelInputFromFile(path: string, configPath?: string): Promise<PanelInput> {
 	const parsed = await parseSessionFile(path);
 	const cwd = parsed.header?.cwd ?? path;
 	return {
 		entries: parsed.entries,
 		project: cwd.split("/").pop() ?? cwd,
 		readOnly: true,
-		bands: readBandThresholds(),
+		bands: readBandThresholds(configPath),
 	};
 }
 

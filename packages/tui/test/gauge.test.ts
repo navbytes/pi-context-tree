@@ -28,5 +28,15 @@ describe("renderGauge", () => {
 		const bands = { healthy: 10_000, filling: 20_000, red: 30_000 };
 		const line = strip(renderGauge({ tokens: 25_000, window: 200_000, estimated: false, bands }, defaultTheme));
 		expect(line).toContain("filling"); // 25k is filling under custom bands, healthy under defaults
+
+		const tickPositions = (custom?: { healthy: number; filling: number; red: number }) => {
+			const rendered = strip(
+				renderGauge({ tokens: 0, window: 100_000, estimated: false, barWidth: 20, bands: custom }, defaultTheme),
+			);
+			const bar = rendered.slice("CONTEXT ".length, "CONTEXT ".length + 20);
+			return [...bar].flatMap((ch, idx) => (ch === "┊" ? [idx] : []));
+		};
+		expect(tickPositions()).toEqual([2, 6, 13]); // defaults: 8k/32k/64k of 100k
+		expect(tickPositions({ healthy: 25_000, filling: 50_000, red: 75_000 })).toEqual([5, 10, 15]);
 	});
 });

@@ -180,13 +180,13 @@ export function contextTokens(tree: SessionTree, leafId: string): number {
 export type Band = "low" | "healthy" | "filling" | "red";
 
 export interface BandThresholds {
-	healthy: number;
-	filling: number;
-	red: number;
+	readonly healthy: number;
+	readonly filling: number;
+	readonly red: number;
 }
 
 /** Absolute context tokens at which each band begins (LOCA-bench 2026). */
-export const BAND_TOKENS: BandThresholds = { healthy: 8_000, filling: 32_000, red: 64_000 };
+export const BAND_TOKENS: BandThresholds = Object.freeze({ healthy: 8_000, filling: 32_000, red: 64_000 });
 
 /**
  * Validate a raw `bands` config value. Returns the thresholds only when all
@@ -211,24 +211,15 @@ export function validateBandThresholds(value: unknown): BandThresholds | undefin
 	) {
 		return undefined;
 	}
-	return { healthy, filling, red };
-}
-
-function bandSteps(thresholds: BandThresholds): { band: "healthy" | "filling" | "red"; tokens: number }[] {
-	return [
-		{ band: "healthy", tokens: thresholds.healthy },
-		{ band: "filling", tokens: thresholds.filling },
-		{ band: "red", tokens: thresholds.red },
-	];
+	return Object.freeze({ healthy, filling, red });
 }
 
 /** Context-quality band for an absolute token count. */
 export function band(tokens: number, thresholds: BandThresholds = BAND_TOKENS): Band {
-	let out: Band = "low";
-	for (const step of bandSteps(thresholds)) {
-		if (tokens >= step.tokens) out = step.band;
-	}
-	return out;
+	if (tokens >= thresholds.red) return "red";
+	if (tokens >= thresholds.filling) return "filling";
+	if (tokens >= thresholds.healthy) return "healthy";
+	return "low";
 }
 
 /**
@@ -241,9 +232,12 @@ export function bandStartPercents(
 	window: number,
 	thresholds: BandThresholds = BAND_TOKENS,
 ): Record<"healthy" | "filling" | "red", number> {
-	const out = {} as Record<"healthy" | "filling" | "red", number>;
-	for (const step of bandSteps(thresholds)) out[step.band] = window > 0 ? (step.tokens / window) * 100 : 0;
-	return out;
+	if (window <= 0) return { healthy: 0, filling: 0, red: 0 };
+	return {
+		healthy: (thresholds.healthy / window) * 100,
+		filling: (thresholds.filling / window) * 100,
+		red: (thresholds.red / window) * 100,
+	};
 }
 
 /**

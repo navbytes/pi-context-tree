@@ -53,6 +53,22 @@ describe("ContextPanel rendering", () => {
 		expect(text).toContain("[+]"); // squashed fork folded
 	});
 
+	it("threads custom input.bands into the rendered header gauge", () => {
+		const { entries } = buildInput();
+		const panel = new ContextPanel({
+			input: {
+				entries,
+				project: "tabwrangler",
+				contextWindow: 200_000,
+				usageTokens: 30_000,
+				bands: { healthy: 5_000, filling: 10_000, red: 20_000 },
+			},
+			onAction: () => {},
+		});
+		const headerGauge = strip(panel.render(100)[1] ?? "");
+		expect(headerGauge).toContain("15.0% red"); // 30k is red under custom bands, healthy under defaults
+	});
+
 	it("pads the body to maxBody so the overlay always fills its height", () => {
 		const { panel } = makePanel();
 		const short = new ContextPanel({
