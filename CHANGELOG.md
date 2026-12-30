@@ -6,8 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.4.1] — 2026-12-30
+
 ### Fixed
 - **Forward `sessionId` and attribution identity on `/merge` draft calls, and surface provider errors (#53).** `realDraft` now reads `ctx.sessionManager.getSessionId?.()` and passes `sessionId` + `pi` attribution `identity` to `ctx.modelRegistry.complete(...)` so `pi` 1.x attaches `x-opencode-session` / `x-opencode-client` for `opencode-go` models. It also checks `response.stopReason` (`"error"` / `"aborted"`) and throws `response.errorMessage` instead of masking provider failures as `"model returned an empty draft"`.
+
+### Changed
+- Switched npm release publishing to tokenless OIDC Trusted Publishing and added monorepo `repository` metadata to workspace packages for automatic provenance (#73).
 
 ## [0.4.0] — 2026-12-29
 
@@ -170,7 +177,8 @@ First public release — a git-style branch/merge/crop workflow plus a full-scre
 - **CI** — lint/types/unit per push, integration against the pinned pi (keyless), and a non-blocking `pi@latest` drift lane.
 - **Release** — pushing a `vX.Y.Z` tag runs the gate and cuts a GitHub Release from this changelog.
 
-[Unreleased]: https://github.com/navbytes/pi-context-tree/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/navbytes/pi-context-tree/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/navbytes/pi-context-tree/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/navbytes/pi-context-tree/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/navbytes/pi-context-tree/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/navbytes/pi-context-tree/compare/v0.2.0...v0.3.0
