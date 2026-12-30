@@ -17,13 +17,20 @@ jobs:
     if: inputs.dry-run || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # Required for npm OIDC Trusted Publishing + automatic provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: "22"
-          cache: npm
-          registry-url: "https://registry.npmjs.org"
+          # Node 24 bundles npm >= 11.5.1, required for npm OIDC Trusted Publishing.
+          node-version: "24"
+          # Disable cache on privileged OIDC publish jobs to avoid cache-poisoning exposure.
+          package-manager-cache: false
+          # Omit registry-url so setup-node does not write an empty
+          # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN} line into .npmrc,
+          # which can short-circuit npm's OIDC token exchange (npm/documentation#1960).
       - name: Validate immutable release version
         env:
           DRY_RUN: ${{ inputs.dry-run }}
@@ -38,17 +45,19 @@ jobs:
           const paths = fs.readdirSync('packages').filter(p => fs.existsSync(`packages/${p}/package.json`));
           for (const path of paths) {
             const pkg = JSON.parse(fs.readFileSync(`packages/${path}/package.json`, 'utf8'));
-            if (!pkg.private && pkg.version !== version) throw new Error(`Version mismatch: ${pkg.name}`);
+            if (!pkg.private) {
+              if (pkg.version !== version) throw new Error(`Version mismatch: ${pkg.name}`);
+              if (!pkg.repository?.url) throw new Error(`Missing repository.url (required for OIDC provenance): ${pkg.name}`);
+            }
           }
           if (root.version !== version) throw new Error('Root version mismatch');
+          if (!root.repository?.url) throw new Error('Missing root repository.url (required for OIDC provenance)');
           NODE
       - run: npm ci
       - run: npm run check
       - run: npm run build
 
       - name: publish bottom-up (deps first)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           publish_package() {
             workspace="$1"
