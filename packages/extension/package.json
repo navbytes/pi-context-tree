@@ -25,6 +25,11 @@
 		"node": ">=22.19.0"
 	},
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/navbytes/pi-context-tree.git",
+		"directory": "packages/extension"
+	},
 	"publishConfig": {
 		"access": "public"
 	},
