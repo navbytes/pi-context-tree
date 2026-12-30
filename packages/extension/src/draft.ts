@@ -13,13 +13,27 @@ export const DRAFT_SYSTEM_PROMPT = [
 	"Be specific: real file paths, real failure modes, real numbers from the transcript.",
 ].join("\n");
 
+// Matches pi's PI_ATTRIBUTION so providers like opencode-go receive x-opencode-client
+// without adding a runtime dependency on @earendil-works/pi-ai.
+const DRAFT_IDENTITY = {
+	attribution: { name: "pi", url: "https://pi.dev", categories: ["cli-agent"] },
+};
+
 export const realDraft: DraftFn = async (ctx, modelRef, system, user) => {
 	const model: ModelLike | undefined = (modelRef ? resolveModel(ctx, modelRef) : undefined) ?? ctx.model;
 	if (!model) throw new Error("no model available for drafting");
-	const response = await ctx.modelRegistry.complete(model, {
-		systemPrompt: system,
-		messages: [{ role: "user", content: [{ type: "text", text: user }], timestamp: Date.now() }],
-	});
+	const sessionId = ctx.sessionManager.getSessionId?.() || undefined;
+	const response = await ctx.modelRegistry.complete(
+		model,
+		{
+			systemPrompt: system,
+			messages: [{ role: "user", content: [{ type: "text", text: user }], timestamp: Date.now() }],
+		},
+		{ ...(sessionId ? { sessionId } : {}), identity: DRAFT_IDENTITY },
+	);
+	if (response.stopReason === "error" || response.stopReason === "aborted") {
+		throw new Error(response.errorMessage?.trim() || `model returned ${response.stopReason}`);
+	}
 	const text = (response.content as { type: string; text?: string }[])
 		.filter((b) => b.type === "text")
 		.map((b) => b.text ?? "")
