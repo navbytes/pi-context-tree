@@ -6,7 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+- **Forward `sessionId` and attribution identity on `/merge` draft calls, and surface provider errors (#53).** `realDraft` now reads `ctx.sessionManager.getSessionId?.()` and passes `sessionId` + `pi` attribution `identity` to `ctx.modelRegistry.complete(...)` so `pi` 1.x attaches `x-opencode-session` / `x-opencode-client` for `opencode-go` models. It also checks `response.stopReason` (`"error"` / `"aborted"`) and throws `response.errorMessage` instead of masking provider failures as `"model returned an empty draft"`.
 
 ## [0.4.0] — 2026-12-29
 

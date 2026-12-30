@@ -8,6 +8,7 @@ import type { AgentMessage, SessionEntry } from "@pi-context-tree/core";
 import type { CmdCtxLike, CtxLike, ModelLike, PiLike, UiLike, WidgetFactory } from "../src/adapter.ts";
 
 export class FakeSession {
+	id = "fake-session-1";
 	entries: SessionEntry[] = [];
 	leaf: string | null = null;
 	private seq = 0;
@@ -194,6 +195,7 @@ export function makeFake(): FakeWorld {
 		sessionManager: {
 			getEntries: () => session.entries as never,
 			getLeafId: () => session.leaf,
+			getSessionId: () => session.id,
 		},
 		get model() {
 			return currentModel;
@@ -201,7 +203,7 @@ export function makeFake(): FakeWorld {
 		modelRegistry: {
 			find: (provider, id) => KNOWN_MODELS.find((m) => m.provider === provider && m.id === id),
 			getAll: () => KNOWN_MODELS,
-			complete: async () => ({ content: [] }) as never,
+			complete: async () => ({ stopReason: "stop", content: [] }) as never,
 		},
 		waitForIdle: async () => {},
 		navigateTree: async (target, options) => {

@@ -29,7 +29,8 @@ export type UiLike = Pick<
 	// getEditorComponent (pi ≥0.79) is how we notice pi resetting our editor underneath us.
 	Partial<Pick<ExtensionContext["ui"], "custom" | "setWidget" | "setEditorComponent" | "getEditorComponent">>;
 
-export type SessionManagerLike = Pick<ExtensionContext["sessionManager"], "getEntries" | "getLeafId">;
+export type SessionManagerLike = Pick<ExtensionContext["sessionManager"], "getEntries" | "getLeafId"> &
+	Partial<Pick<ExtensionContext["sessionManager"], "getSessionId">>;
 
 export type ModelRegistryLike = Pick<ExtensionContext["modelRegistry"], "find" | "complete"> &
 	Partial<Pick<ExtensionContext["modelRegistry"], "getAll">>;
