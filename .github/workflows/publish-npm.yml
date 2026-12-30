@@ -28,7 +28,9 @@ jobs:
           node-version: "24"
           # Disable cache on privileged OIDC publish jobs to avoid cache-poisoning exposure.
           package-manager-cache: false
-          registry-url: "https://registry.npmjs.org"
+          # Omit registry-url so setup-node does not write an empty
+          # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN} line into .npmrc,
+          # which can short-circuit npm's OIDC token exchange (npm/documentation#1960).
       - name: Validate immutable release version
         env:
           DRY_RUN: ${{ inputs.dry-run }}
